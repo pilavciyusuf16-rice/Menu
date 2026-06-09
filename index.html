@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilavcı Yusuf Menü & Sipariş</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Butonlar ve Sepet Tasarımları */
+        .price-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .add-btn {
+            background-color: #f8f9fa;
+            border: 1px solid #d35400;
+            color: #d35400;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .add-btn:hover, .add-btn:active {
+            background-color: #d35400;
+            color: white;
+        }
+        
+        /* Sepet Tasarımı */
+        #cart-floating-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #27ae60;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            z-index: 1000;
+            display: none; /* Sepet boşken gizli */
+        }
+        
+        #cart-modal {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 320px;
+            max-width: 90%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            padding: 20px;
+            z-index: 999;
+            display: none; /* İlk başta kapalı */
+            border: 2px solid #27ae60;
+        }
+
+        #cart-modal h3 { margin-bottom: 15px; color: #2c3e50; border-bottom: 1px solid #eee; padding-bottom: 5px;}
+        #cart-items { list-style: none; margin-bottom: 15px; max-height: 250px; overflow-y: auto;}
+        
+        /* Sepet içindeki ürün satırı tasarımı */
+        #cart-items li { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            margin-bottom: 8px; 
+            font-size: 0.9rem; 
+            border-bottom: 1px dashed #eee; 
+            padding-bottom: 8px;
+        }
+        
+        .item-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .remove-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: background-color 0.2s;
+        }
+
+        .remove-btn:hover {
+            background-color: #c0392b;
+        }
+
+        .cart-total-box { font-weight: bold; font-size: 1.1rem; text-align: right; margin-bottom: 15px; color: #d35400;}
+        
+        #wp-order-btn {
+            width: 100%;
+            background-color: #25D366;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Harita Bölümü Tasarımı */
+        .map-section {
+            text-align: center;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding: 25px 20px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 1px solid #f1f2f6;
+        }
+        .map-section h2 {
+            margin-bottom: 10px;
+        }
+        .map-section p {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+        .map-btn {
+            display: inline-block;
+            background-color: #4285F4; /* Google Haritalar Mavisi */
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: background-color 0.2s;
+            box-shadow: 0 2px 5px rgba(66, 133, 244, 0.3);
+        }
+        .map-btn:hover {
+            background-color: #3367d6;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="fade-in">
+        <img src="images/logo.png" alt="Pilavcı Yusuf" class="brand-logo">
+        <p class="subtitle">Lezzetin Adresi</p>
+    </header>
+
+    <main>
+        <section class="menu-section fade-in">
+            <h2>Ana Yemekler</h2>
+            
+            <div class="menu-grid">
+                <div class="menu-item">
+                    <div class="image-placeholder"><img src="images/sade-pilav.jpg" alt="Sade Pilav"></div>
+                    <div class="item-details">
+                        <h3>Sade Pilav</h3>
+                        <div class="price-buttons">
+                            <button class="add-btn" onclick="addToCart('Sade Pilav (Az)', 70)">Az: 70₺</button>
+                            <button class="add-btn" onclick="addToCart('Sade Pilav (Tam)', 100)">Tam: 100₺</button>
+                            <button class="add-btn" onclick="addToCart('Sade Pilav (1.5 Porsiyon)', 150)">1.5 Pors: 150₺</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="image-placeholder"><img src="images/tavuklu-pilav.jpg" alt="Tavuklu Pilav"></div>
+                    <div class="item-details">
+                        <h3>Tavuklu Pilav</h3>
+                        <div class="price-buttons">
+                            <button class="add-btn" onclick="addToCart('Tavuklu Pilav (Tam)', 150)">Tam: 150₺</button>
+                            <button class="add-btn" onclick="addToCart('Tavuklu Pilav (1.5 Porsiyon)', 230)">1.5 Pors: 230₺</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="image-placeholder"><img src="images/izgara-bonfile.jpg" alt="Izgara Bonfile"></div>
+                    <div class="item-details">
+                        <h3>Izgara Bonfile</h3>
+                        <p class="desc">Az pilav, ayran ve ekmek ile birlikte.</p>
+                        <div class="price-buttons">
+                            <button class="add-btn" onclick="addToCart('Izgara Bonfile Menü (Tam)', 250)">Tam: 250₺</button>
+                            <button class="add-btn" onclick="addToCart('Izgara Bonfile Menü (1.5 Porsiyon)', 380)">1.5 Pors: 380₺</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="image-placeholder"><img src="images/izgara-kemiksiz-but.jpg" alt="Izgara Kemiksiz But"></div>
+                    <div class="item-details">
+                        <h3>Izgara Kemiksiz But</h3>
+                        <p class="desc">Az pilav, ayran ve ekmek ile birlikte.</p>
+                        <div class="price-buttons">
+                            <button class="add-btn" onclick="addToCart('Izgara Kemiksiz But Menü (Tam)', 250)">Tam: 250₺</button>
+                            <button class="add-btn" onclick="addToCart('Izgara Kemiksiz But Menü (1.5 Porsiyon)', 380)">1.5 Pors: 380₺</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="image-placeholder"><img src="images/izgara-kanat.jpg" alt="Izgara Kanat"></div>
+                    <div class="item-details">
+                        <h3>Izgara Kanat</h3>
+                        <p class="desc">Az pilav, ayran ve ekmek ile birlikte.</p>
+                        <div class="price-buttons">
+                            <button class="add-btn" onclick="addToCart('Izgara Kanat Menü (Tam)', 250)">Tam: 250₺</button>
+                            <button class="add-btn" onclick="addToCart('Izgara Kanat Menü (1.5 Porsiyon)', 380)">1.5 Pors: 380₺</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="image-placeholder"><img src="images/izgara-kofte.jpg" alt="Izgara Köfte"></div>
+                    <div class="item-details">
+                        <h3>Izgara Köfte</h3>
+                        <p class="desc">Az pilav, ayran ve ekmek ile birlikte.</p>
+                        <div class="price-buttons">
+                            <button class="add-btn" onclick="addToCart('Izgara Köfte Menü (Tam)', 250)">Tam: 250₺</button>
+                            <button class="add-btn" onclick="addToCart('Izgara Köfte Menü (1.5 Porsiyon)', 380)">1.5 Pors: 380₺</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="image-placeholder"><img src="images/tavuk-soteli-pilav.jpg" alt="Tavuk Soteli Pilav"></div>
+                    <div class="item-details">
+                        <h3>Tavuk Soteli Pilav</h3>
+                        <div class="price-buttons">
+                            <button class="add-btn" onclick="addToCart('Tavuk Soteli Pilav (Tam)', 200)">Tam: 200₺</button>
+                            <button class="add-btn" onclick="addToCart('Tavuk Soteli Pilav (1.5 Porsiyon)', 300)">1.5 Pors: 300₺</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="image-placeholder"><img src="images/kuru-fasulyeli-pilav.jpg" alt="Kuru Fasulyeli Pilav"></div>
+                    <div class="item-details">
+                        <h3>Kuru Fasulyeli Pilav</h3>
+                        <div class="price-buttons">
+                            <button class="add-btn" onclick="addToCart('Kuru Fasulyeli Pilav (Tam)', 130)">Tam: 130₺</button>
+                            <button class="add-btn" onclick="addToCart('Kuru Fasulyeli Pilav (1.5 Porsiyon)', 200)">1.5 Pors: 200₺</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="image-placeholder"><img src="images/donerli-pilav.jpg" alt="Dönerli Pilav"></div>
+                    <div class="item-details">
+                        <h3>Dönerli Pilav</h3>
+                        <div class="price-buttons">
+                            <button class="add-btn" onclick="addToCart('Dönerli Pilav (Tam)', 200)">Tam: 200₺</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="image-placeholder"><img src="images/sote.jpg" alt="Sote"></div>
+                    <div class="item-details">
+                        <h3>Sote</h3>
+                        <div class="price-buttons">
+                            <button class="add-btn" onclick="addToCart('Sote (Tam)', 150)">Tam: 150₺</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="image-placeholder"><img src="images/kuru-fasulye.jpg" alt="Kuru Fasulye"></div>
+                    <div class="item-details">
+                        <h3>Kuru Fasulye</h3>
+                        <div class="price-buttons">
+                            <button class="add-btn" onclick="addToCart('Kuru Fasulye (Az)', 70)">Az: 70₺</button>
+                            <button class="add-btn" onclick="addToCart('Kuru Fasulye (Tam)', 100)">Tam: 100₺</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="image-placeholder"><img src="images/tavuk-suyu-corbasi.jpg" alt="Tavuk Suyu Çorbası"></div>
+                    <div class="item-details">
+                        <h3>Tavuk Suyu Çorbası</h3>
+                        <div class="price-buttons">
+                            <button class="add-btn" onclick="addToCart('Tavuk Suyu Çorbası (Az)', 70)">Az: 70₺</button>
+                            <button class="add-btn" onclick="addToCart('Tavuk Suyu Çorbası (Tam)', 100)">Tam: 100₺</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <div class="image-placeholder"><img src="images/kofte-ekmek.jpg" alt="Köfte Ekmek"></div>
+                    <div class="item-details">
+                        <h3>Köfte Ekmek</h3>
+                        <div class="price-buttons">
+                            <button class="add-btn" onclick="addToCart('Köfte Ekmek (Yarım)', 150)">Yarım: 150₺</button>
+                            <button class="add-btn" onclick="addToCart('Köfte Ekmek (Tam)', 300)">Tam: 300₺</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="extras-box">
+                <h4>✨ Ekstralar</h4>
+                <div class="price-buttons" style="justify-content: center;">
+                    <button class="add-btn" onclick="addToCart('İlave Mısır', 30)">+ Mısır Ekle: 30₺</button>
+                    <button class="add-btn" onclick="addToCart('İlave Nohut', 30)">+ Nohut Ekle: 30₺</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="menu-section drinks fade-in">
+            <h2>Serinletici İçecekler</h2>
+            <ul class="drink-list">
+                <li><span>Su</span> <button class="add-btn" onclick="addToCart('Su', 20)">Ekle 20₺</button></li>
+                <li><span>Maden Suyu</span> <button class="add-btn" onclick="addToCart('Kınık', 20)">Ekle 20₺</button></li>
+                <li><span>Küçük Ayran</span> <button class="add-btn" onclick="addToCart('Küçük Ayran', 20)">Ekle 20₺</button></li>
+                <li><span>Büyük Ayran</span> <button class="add-btn" onclick="addToCart('Büyük Ayran', 30)">Ekle 30₺</button></li>
+                <li><span>Didi</span> <button class="add-btn" onclick="addToCart('Didi', 60)">Ekle 60₺</button></li>
+                <li><span>Uludağ Gazoz</span> <button class="add-btn" onclick="addToCart('Gazoz', 70)">Ekle 70₺</button></li>
+                <li><span>Şişe Gazoz</span> <button class="add-btn" onclick="addToCart('Şişe Gazoz', 70)">Ekle 70₺</button></li>
+                 <li><span>Kola</span> <button class="add-btn" onclick="addToCart('Cola', 70)">Ekle 70₺</button></li>
+                 <li><span>Şekersiz Kola</span> <button class="add-btn" onclick="addToCart('Cola', 70)">Ekle 70₺</button></li> 
+            </ul>
+        </section>
+
+        <section class="map-section fade-in">
+            <h2>Bizi Ziyaret Edin</h2>
+            <p>Dükkanımıza gelip sıcak sıcak yemek isterseniz bekleriz!</p>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Pilavcı+Yusuf+Bursa" target="_blank" class="map-btn">
+                📍 Yol Tarifi Al
+            </a>
+        </section>
+    </main>
+
+    <div id="cart-floating-btn" onclick="toggleCart()">
+        🛒 Sepetim (<span id="cart-count">0</span>)
+    </div>
+
+    <div id="cart-modal">
+        <h3>Sipariş Özeti</h3>
+        <ul id="cart-items">
+            </ul>
+        <div class="cart-total-box">
+            Toplam: <span id="cart-total">0</span>₺
+        </div>
+        <button id="wp-order-btn" onclick="sendToWhatsApp()">WhatsApp'tan Sipariş Ver</button>
+    </div>
+
+    <script>
+        let cart = [];
+
+        // Sepete Ekleme Fonksiyonu
+        function addToCart(itemName, itemPrice) {
+            let existingItem = cart.find(item => item.name === itemName);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name: itemName, price: itemPrice, quantity: 1 });
+            }
+            
+            updateCartUI();
+        }
+
+        // Sepetten Çıkarma Fonksiyonu 
+        function removeFromCart(itemName) {
+            let existingItem = cart.find(item => item.name === itemName);
+            
+            if (existingItem) {
+                if (existingItem.quantity > 1) {
+                    existingItem.quantity -= 1; // Sayıyı 1 düşür
+                } else {
+                    cart = cart.filter(item => item.name !== itemName); // Tamamen sepetten sil
+                }
+            }
+            
+            updateCartUI();
+        }
+
+        // Arayüzü Güncelleme Fonksiyonu
+        function updateCartUI() {
+            const cartItemsList = document.getElementById('cart-items');
+            const cartTotalSpan = document.getElementById('cart-total');
+            const cartCountSpan = document.getElementById('cart-count');
+            const floatingBtn = document.getElementById('cart-floating-btn');
+
+            cartItemsList.innerHTML = ''; // Temizle
+            
+            let total = 0;
+            let count = 0;
+
+            cart.forEach((item) => {
+                let itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                count += item.quantity;
+
+                let li = document.createElement('li');
+                li.innerHTML = `
+                    <span>${item.quantity}x ${item.name}</span> 
+                    <div class="item-controls">
+                        <span>${itemTotal}₺</span>
+                        <button class="remove-btn" onclick="removeFromCart('${item.name}')">❌</button>
+                    </div>
+                `;
+                cartItemsList.appendChild(li);
+            });
+
+            cartTotalSpan.innerText = total;
+            cartCountSpan.innerText = count;
+
+            if (count > 0) {
+                floatingBtn.style.display = 'block';
+            } else {
+                floatingBtn.style.display = 'none';
+                document.getElementById('cart-modal').style.display = 'none';
+            }
+        }
+
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            if (modal.style.display === 'block') {
+                modal.style.display = 'none';
+            } else {
+                modal.style.display = 'block';
+            }
+        }
+
+        function sendToWhatsApp() {
+            if (cart.length === 0) return;
+
+            let message = "Merhaba, yeni bir siparişim var:\n\n";
+            let total = 0;
+
+            cart.forEach(item => {
+                let itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                message += `▪ ${item.quantity} adet ${item.name} - ${itemTotal}₺\n`;
+            });
+
+            message += `\n*Genel Toplam: ${total}₺*\n\n`;
+            message += "Adres ve diğer detayları buraya yazabilirsiniz...";
+
+            const phoneNumber = "905425024388";
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+
+            window.open(whatsappURL, '_blank');
+        }
+    </script>
+
+</body>
+</html>
