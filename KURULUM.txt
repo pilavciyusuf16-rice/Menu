@@ -1,0 +1,19 @@
+PİLAVCI YUSUF — GÜNCELLENEN MENÜ
+
+1. index.html, style.css, app.js ve images klasörünü birlikte web sitenizin mevcut menü dizinine yükleyin.
+2. Tarayıcı önbelleğini yenileyin. Bilgisayarda görmek için index.html dosyasını açabilirsiniz.
+3. FIYATLAR.md dosyası tüm güncel fiyatları içerir; siteye yüklemeniz zorunlu değildir.
+
+Izgara ve köfte ekmek ürünleri kaldırılmıştır.
+Soslu tavaların pilavlı ve pilavsız fiyatları ayrıdır.
+Köri ve dağ kekikli tavuk fiyatları tavuk sote ile aynıdır.
+But sotenin pilavsız az/tam fiyatları 170/200 TL; pilavlı az/tam/1,5 fiyatları 220/250/340 TL'dir.
+
+Fotoğraflar:
+- Logonuz ve mevcut yemek fotoğraflarınız korunmuştur; web için boyutları küçültülmüştür.
+- Yalnızca but sote, köri soslu ve dağ kekikli tavuk için yeni görseller eklenmiştir. Bunlar tavuk-soteli-pilav.jpg fotoğrafınızın tavuk/sos bölümünü düzenleyerek hazırlanmıştır.
+- Fotoğrafı olmayan mercimek çorbası, et dönerli pilav ve tatlılar metin kartlarıyla listelenir.
+- Eski ızgara görselleri yeni pakete eklenmemiştir; özgün ZIP dosyanız değişmemiştir.
+
+Fiyat değiştirirken index.html içindeki ilgili butonun hem görünen fiyatını hem addToCart çağrısındaki sayıyı güncelleyin.
+WhatsApp sipariş hattı ve harita bağlantısı orijinal dosyadan korunmuştur.
